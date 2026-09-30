@@ -1,0 +1,98 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Manage Leave Requests{% endblock %}
+{% block page_title %}Manage Leave Requests{% endblock %}
+
+{% block content %}
+
+<h4 class="mb-4">Leave Requests</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <small class="text-muted">Pending</small>
+                <h3 class="text-warning mb-0">{{ pending_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <small class="text-muted">Approved</small>
+                <h3 class="text-success mb-0">{{ approved_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <small class="text-muted">Rejected</small>
+                <h3 class="text-danger mb-0">{{ rejected_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <a href="?status=" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+    <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pending</a>
+    <a href="?status=approved" class="btn btn-sm {% if status_filter == 'approved' %}btn-success{% else %}btn-outline-success{% endif %}">Approved</a>
+    <a href="?status=rejected" class="btn btn-sm {% if status_filter == 'rejected' %}btn-danger{% else %}btn-outline-danger{% endif %}">Rejected</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Staff</th>
+                        <th>Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Days</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td>{{ leave.user.username }}</td>
+                        <td>{{ leave.get_leave_type_display }}</td>
+                        <td>{{ leave.start_date|date:"d M Y" }}</td>
+                        <td>{{ leave.end_date|date:"d M Y" }}</td>
+                        <td>{{ leave.total_days }}</td>
+                        <td>{{ leave.reason|truncatechars:30 }}</td>
+                        <td>
+                            {% if leave.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">⏳ Pending</span>
+                            {% elif leave.status == 'approved' %}
+                                <span class="badge bg-success">✅ Approved</span>
+                            {% else %}
+                                <span class="badge bg-danger">❌ Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if leave.status == 'pending' %}
+                                <a href="{% url 'review_leave' leave.id 'approve' %}" class="btn btn-sm btn-success">Approve</a>
+                                <a href="{% url 'review_leave' leave.id 'reject' %}" class="btn btn-sm btn-danger">Reject</a>
+                            {% else %}
+                                <span class="text-muted small">Reviewed by {{ leave.reviewed_by.username|default:"—" }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No leave requests found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

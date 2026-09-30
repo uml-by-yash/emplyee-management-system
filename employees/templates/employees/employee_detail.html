@@ -1,0 +1,446 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}
+Employee Details
+{% endblock %}
+
+{% block page_title %}
+Employee Details
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================
+     PAGE HEADER
+========================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2>
+            Employee Details
+        </h2>
+
+        <p class="text-muted mb-0">
+            Complete employee information
+        </p>
+
+    </div>
+
+
+    <div>
+
+        <a
+            href="{% url 'employee_list' %}"
+            class="btn btn-secondary">
+
+            ← Back
+
+        </a>
+
+        <a
+            href="{% url 'edit_employee' employee.id %}"
+            class="btn btn-warning">
+
+            ✏ Edit
+
+        </a>
+
+        <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#deleteEmployeeModal">
+
+            🗑 Delete
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     PROFILE CARD
+========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <div class="d-flex align-items-center">
+
+
+            <!-- Profile Photo -->
+
+            {% if employee.profile_photo %}
+
+                <img
+                    src="{{ employee.profile_photo.url }}"
+                    alt="{{ employee.name }}"
+                    class="rounded-circle"
+                    style="
+                        width:90px;
+                        height:90px;
+                        object-fit:cover;
+                    ">
+
+            {% else %}
+
+                <div
+                    class="rounded-circle bg-primary text-white
+                           d-flex align-items-center justify-content-center"
+                    style="
+                        width:90px;
+                        height:90px;
+                        font-size:35px;
+                    ">
+
+                    {{ employee.name|first|upper }}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Employee Name -->
+
+            <div class="ms-4">
+
+                <h2 class="mb-1">
+
+                    {{ employee.name }}
+
+                </h2>
+
+                <p class="text-muted mb-2">
+
+                    {{ employee.position }}
+
+                </p>
+
+
+                {% if employee.status %}
+
+                    <span class="badge bg-success">
+
+                        ● Active
+
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-danger">
+
+                        ● Inactive
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     BASIC INFORMATION
+========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <h4 class="mb-4">
+            👤 Basic Information
+        </h4>
+
+
+        <div class="row g-4">
+
+
+            <!-- Employee ID -->
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Employee ID
+                </small>
+
+                <h6 class="mt-1">
+                    {{ employee.employee_id }}
+                </h6>
+
+            </div>
+
+
+            <!-- Name -->
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Full Name
+                </small>
+
+                <h6 class="mt-1">
+                    {{ employee.name }}
+                </h6>
+
+            </div>
+
+
+            <!-- Email -->
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Email Address
+                </small>
+
+                <h6 class="mt-1">
+                    {{ employee.email }}
+                </h6>
+
+            </div>
+
+
+            <!-- Phone -->
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Phone Number
+                </small>
+
+                <h6 class="mt-1">
+                    {{ employee.phone }}
+                </h6>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     JOB INFORMATION
+========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <h4 class="mb-4">
+            💼 Job Information
+        </h4>
+
+
+        <div class="row g-4">
+
+
+            <!-- Department -->
+
+            <div class="col-md-4">
+
+                <small class="text-muted">
+                    Department
+                </small>
+
+                <h6 class="mt-1">
+
+                    {{ employee.department.name }}
+
+                </h6>
+
+            </div>
+
+
+            <!-- Position -->
+
+            <div class="col-md-4">
+
+                <small class="text-muted">
+                    Position
+                </small>
+
+                <h6 class="mt-1">
+
+                    {{ employee.position }}
+
+                </h6>
+
+            </div>
+
+
+            <!-- Joining Date -->
+
+            <div class="col-md-4">
+
+                <small class="text-muted">
+                    Joining Date
+                </small>
+
+                <h6 class="mt-1">
+
+                    {{ employee.joining_date|date:"d M Y" }}
+
+                </h6>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     SALARY INFORMATION
+========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <h4 class="mb-4">
+            💰 Salary Information
+        </h4>
+
+
+        <div class="row">
+
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Annual Salary
+                </small>
+
+                <h3 class="mt-1">
+
+                    ₹{{ employee.salary|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <small class="text-muted">
+                    Monthly Salary
+                </small>
+
+                <h3 class="mt-1">
+
+                    ₹{{ monthly_salary|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     DELETE MODAL
+========================= -->
+
+<div
+    class="modal fade"
+    id="deleteEmployeeModal"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Delete Employee
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <p>
+
+                    Are you sure you want to delete
+
+                    <strong>
+                        {{ employee.name }}
+                    </strong>?
+
+                </p>
+
+                <p class="text-danger mb-0">
+
+                    This action cannot be undone.
+
+                </p>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancel
+
+                </button>
+
+
+                <form
+                    method="POST"
+                    action="{% url 'delete_employee' employee.id %}">
+
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger">
+
+                        Yes, Delete
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,477 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block page_title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================
+     DASHBOARD HEADER
+========================= -->
+
+<div class="mb-4">
+
+    <h2>
+        Dashboard
+    </h2>
+
+    <p class="text-muted">
+        Employee management overview
+    </p>
+
+</div>
+
+
+<!-- =========================
+     SUMMARY CARDS
+========================= -->
+
+<!-- Summary Cards -->
+
+<div class="row g-4 mt-3">
+
+
+    <!-- Total Employees -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Total Employees
+                </h6>
+
+                <h2>
+                    {{ total_employees }}
+                </h2>
+
+                <small class="text-muted">
+                    All employees
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Active -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Active Employees
+                </h6>
+
+                <h2 class="text-success">
+                    {{ active_employees }}
+                </h2>
+
+                <small class="text-muted">
+                    Currently active
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Inactive -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Inactive Employees
+                </h6>
+
+                <h2 class="text-danger">
+                    {{ inactive_employees }}
+                </h2>
+
+                <small class="text-muted">
+                    Currently inactive
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Average Salary -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Average Salary
+                </h6>
+
+                <h2>
+                    ₹{{ average_salary|floatformat:0 }}
+                </h2>
+
+                <small class="text-muted">
+                    Average employee salary
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+        <h6 class="text-muted">
+            Total Salary Expense
+        </h6>
+
+        <h2>
+            ₹{{ total_salary|floatformat:2 }}
+        </h2>
+
+        <p class="text-muted mb-0">
+            Total salary of all employees
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     CHARTS
+========================= -->
+
+<div class="row g-4 mt-2">
+
+
+    <!-- Department Chart -->
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h5>
+                    Employees by Department
+                </h5>
+
+                <div style="height: 350px;">
+
+                    <canvas id="departmentChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Status Chart -->
+
+    <div class="col-lg-4">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h5>
+                    Employee Status
+                </h5>
+
+                <div style="height: 350px;">
+
+                    <canvas id="statusChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     DEPARTMENT TABLE
+========================= -->
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+        <h5>
+            Department Details
+        </h5>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover mt-3">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>
+                            Department
+                        </th>
+
+                        <th>
+                            Employees
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for department in departments %}
+
+                    <tr>
+
+                        <td>
+                            {{ department.department__name }}
+                        </td>
+
+                        <td>
+                            {{ department.total }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="2"
+                            class="text-center">
+
+                            No employee data available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     CHART.JS
+========================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+{{ department_data|json_script:"department-data" }}
+
+{{ status_data|json_script:"status-data" }}
+
+
+<script>
+
+const departmentData =
+    JSON.parse(
+        document.getElementById(
+            'department-data'
+        ).textContent
+    );
+
+
+const departmentLabels =
+    departmentData.map(
+        item => item.name
+    );
+
+
+const departmentValues =
+    departmentData.map(
+        item => item.total
+    );
+
+
+const departmentCtx =
+    document.getElementById(
+        'departmentChart'
+    );
+
+
+new Chart(
+    departmentCtx,
+    {
+
+        type: 'bar',
+
+        data: {
+
+            labels: departmentLabels,
+
+            datasets: [
+
+                {
+
+                    label: 'Employees',
+
+                    data: departmentValues
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        precision: 0
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+);
+
+
+const statusData =
+    JSON.parse(
+        document.getElementById(
+            'status-data'
+        ).textContent
+    );
+
+
+const statusLabels =
+    statusData.map(
+        item => item.label
+    );
+
+
+const statusValues =
+    statusData.map(
+        item => item.value
+    );
+
+
+const statusCtx =
+    document.getElementById(
+        'statusChart'
+    );
+
+
+new Chart(
+    statusCtx,
+    {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: statusLabels,
+
+            datasets: [
+
+                {
+
+                    data: statusValues
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom'
+
+                }
+
+            }
+
+        }
+
+    }
+);
+
+</script>
+
+{% endblock %}

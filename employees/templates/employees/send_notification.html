@@ -1,0 +1,71 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Send Notification{% endblock %}
+{% block page_title %}Send Notification{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm" style="max-width:700px;">
+    <div class="card-body">
+
+        <h4 class="mb-4">🔔 Send Notification</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Send To</label><br>
+                {% for radio in form.recipient_type %}
+                    <div class="form-check form-check-inline">
+                        {{ radio.tag }}
+                        <label class="form-check-label">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3" id="userSelectWrapper">
+                <label class="form-label fw-semibold">Employee</label>
+                {{ form.user }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Priority</label>
+                {{ form.priority }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Title</label>
+                {{ form.title }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Message</label>
+                {{ form.message }}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary">📤 Send Notification</button>
+            <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+    const radios = document.querySelectorAll('input[name="recipient_type"]');
+    const wrapper = document.getElementById('userSelectWrapper');
+
+    function toggleUserField() {
+        const selected = document.querySelector('input[name="recipient_type"]:checked');
+        wrapper.style.display = selected && selected.value === 'single' ? 'block' : 'none';
+    }
+
+    radios.forEach(r => r.addEventListener('change', toggleUserField));
+    toggleUserField();
+</script>
+
+{% endblock %}

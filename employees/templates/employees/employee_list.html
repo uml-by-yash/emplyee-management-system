@@ -1,0 +1,981 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}
+Employees
+{% endblock %}
+
+{% block page_title %}
+Employees
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================
+     PAGE HEADER
+========================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2>
+            Employees
+        </h2>
+
+        <p class="text-muted mb-1">
+            Manage your employees
+        </p>
+
+        <small class="text-muted">
+
+            Showing
+            <strong>{{ filtered_count }}</strong>
+
+            employee{{ filtered_count|pluralize }}
+
+            {% if filtered_count != total_count %}
+
+                out of
+                <strong>{{ total_count }}</strong>
+
+            {% endif %}
+
+        </small>
+
+    </div>
+
+
+    <div>
+
+        <a
+            href="{% url 'export_employees_csv' %}?search={{ search }}&department={{ department }}"
+            class="btn btn-success me-2">
+
+            📥 Export CSV
+
+        </a>
+
+        {% if is_admin_user %}
+
+        <a href="{% url 'send_email' %}" 
+           class="btn btn-info me-2">
+            
+            📧 Send Email
+            
+        </a>
+        {% endif %}
+
+        <a
+            href="{% url 'export_employees_excel' %}?search={{ search }}&department={{ department }}"
+            class="btn btn-success me-2">
+
+            📊 Export Excel
+
+        </a>
+
+
+        <a
+            href="{% url 'add_employee' %}"
+            class="btn btn-primary">
+
+            + Add Employee
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     SEARCH + DEPARTMENT FILTER
+========================= -->
+
+<form
+    method="GET"
+    action="{% url 'employee_list' %}"
+    class="mb-4">
+
+<!-- =========================
+     EMPLOYEE STATISTICS
+========================= -->
+
+<div class="row g-3 mb-4">
+
+
+    <!-- Total -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Total Employees
+                </small>
+
+                <h3 class="mb-0 mt-2">
+                    {{ total_count }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Active -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Active Employees
+                </small>
+
+                <h3 class="text-success mb-0 mt-2">
+                    {{ active_count }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Inactive -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Inactive Employees
+                </small>
+
+                <h3 class="text-danger mb-0 mt-2">
+                    {{ inactive_count }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Departments -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <small class="text-muted">
+                    Departments
+                </small>
+
+                <h3 class="mb-0 mt-2">
+                    {{ department_count }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+    <div class="row g-2">
+
+
+        <!-- Search -->
+
+        <div class="col-md-6">
+
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search by name, email, ID or position..."
+                value="{{ search }}">
+
+        </div>
+
+
+        <!-- Department -->
+
+        <div class="col-md-3">
+
+            <select
+                name="department"
+                class="form-select">
+
+                <option value="">
+                    All Departments
+                </option>
+
+                {% for dept in departments %}
+
+                    <option
+                        value="{{ dept.id }}"
+                        {% if department == dept.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+
+                        {{ dept.name }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Status Filter -->
+
+            <div class="col-md-3">
+
+                <select
+                    name="status"
+                    class="form-select">
+
+                    <option value="">
+                        All Status
+                    </option>
+
+                    <option
+                        value="active"
+                        {% if status == 'active' %}
+                            selected
+                        {% endif %}>
+
+                        Active
+
+                    </option>
+
+                    <option
+                        value="inactive"
+                        {% if status == 'inactive' %}
+                            selected
+                        {% endif %}>
+
+                        Inactive
+
+                    </option>
+
+                </select>
+
+            </div>
+
+        <!-- Buttons -->
+
+        <div class="col-md-3">
+
+        <button
+            type="submit"
+            class="btn btn-primary">
+
+            Search
+
+        </button>
+
+        <a
+            href="{% url 'employee_list' %}"
+            class="btn btn-secondary">
+
+            Clear
+
+        </a>
+
+        </div>
+
+    </div>
+
+</form>
+
+
+<!-- =========================
+     SORT
+========================= -->
+
+<form
+    method="GET"
+    action="{% url 'employee_list' %}"
+    class="mb-4">
+
+
+    <!-- Keep search -->
+
+    <input
+        type="hidden"
+        name="search"
+        value="{{ search }}">
+
+
+        
+    <!-- Keep department -->
+
+    <input
+        type="hidden"
+        name="department"
+        value="{{ department }}">
+
+        <!-- Keep Status -->
+    
+    <input
+        type="hidden"
+        name="status"
+        value="{{ status }}">
+
+
+    <div class="input-group">
+
+        <select
+            name="sort"
+            class="form-select">
+
+            <option value="">
+                Sort Employees
+            </option>
+
+
+            <option
+                value="name"
+                {% if sort == 'name' %}
+                    selected
+                {% endif %}>
+
+                Name A-Z
+
+            </option>
+
+
+            <option
+                value="salary_high"
+                {% if sort == 'salary_high' %}
+                    selected
+                {% endif %}>
+
+                Salary: High to Low
+
+            </option>
+
+
+            <option
+                value="salary_low"
+                {% if sort == 'salary_low' %}
+                    selected
+                {% endif %}>
+
+                Salary: Low to High
+
+            </option>
+
+
+            <option
+                value="joining_new"
+                {% if sort == 'joining_new' %}
+                    selected
+                {% endif %}>
+
+                Joining Date: Newest
+
+            </option>
+
+
+            <option
+                value="joining_old"
+                {% if sort == 'joining_old' %}
+                    selected
+                {% endif %}>
+
+                Joining Date: Oldest
+
+            </option>
+
+        </select>
+
+
+        <button
+            type="submit"
+            class="btn btn-dark">
+
+            Sort
+
+        </button>
+
+    </div>
+    
+
+</form>
+
+
+<!-- =========================
+     EMPLOYEE TABLE
+========================= -->
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+        <form method="post" action="{% url 'bulk_delete_employees' %}" id="bulkDeleteForm">
+                {% csrf_token %}
+            <div id="bulkActionBar" style="display:none; margin-bottom:12px;
+                    background:#fff3cd; border:1px solid #ffc107; border-radius:6px;
+                    padding:10px 16px; align-items:center; gap:12px;">
+
+                <span id="selectedCount" style="font-weight:600; color:#856404;"></span>
+                <button type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#bulkDeleteModal"
+                        style="background:#dc3545; color:white; border:none; border-radius:4px;
+                                padding:6px 16px; cursor:pointer;">
+                                🗑 Delete Selected
+                </button>
+
+                <button type="button" onclick="clearSelection()"
+                        style="background:#6c757d; color:white; border:none; border-radius:4px;
+                                padding:6px 14px; cursor:pointer;">
+                                Clear
+                </button>
+            </div>
+
+            <table class="table table-hover align-middle">
+
+
+                <!-- TABLE HEADER -->
+
+                <thead class="table-dark">
+                    {% if is_admin_user %}
+
+                    <tr>
+                        <th style="width:40px; text-align:center;">
+                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                        </th>
+                        {% endif %}
+
+                        <th>Employee ID</th>
+
+                        <th>Name</th>
+
+                        <th>Email</th>
+
+                        <th>Department</th>
+
+                        <th>Position</th>
+
+                        <th>Salary</th>
+
+                        <th>Joining Date</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+                    
+                </thead>
+                
+
+                <!-- TABLE BODY -->
+
+                <tbody>
+
+                    {% for employee in page_obj %}
+
+                    <tr>
+
+
+                        <!-- Employee ID -->
+                        {% if is_admin_user %}
+                        <td style="text-align:center;">
+                            <input type="checkbox"
+                                name="selected_ids"
+                                value="{{ employee.id }}"
+                                class="row-checkbox"
+                                onchange="updateBulkBar()">
+                        </td>
+                        {% endif %}
+                        <td>
+
+                            <span class="fw-semibold">
+
+                                {{ employee.employee_id }}
+
+                            </span>
+
+                        </td>
+
+                        <!-- Name -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'employee_detail' employee.id %}"
+                                class="text-decoration-none fw-semibold">
+
+                                {{ employee.name }}
+
+                            </a>
+
+                        </td>
+
+
+                        <!-- Email -->
+
+                        <td>
+
+                            {{ employee.email }}
+
+                        </td>
+
+
+                        <!-- Department -->
+
+                        <td>
+
+                            <span class="badge bg-secondary">
+
+                                {{ employee.department.name }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Position -->
+
+                        <td>
+
+                            {{ employee.position }}
+
+                        </td>
+
+
+                        <!-- Salary -->
+
+                        <td>
+
+                            <span class="fw-semibold">
+
+                                ₹{{ employee.salary|floatformat:2 }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Joining Date -->
+
+                        <td>
+
+                            {{ employee.joining_date|date:"d M Y" }}
+
+                        </td>
+
+
+                        <!-- Status -->
+
+                        <td>
+
+                            {% if employee.status %}
+
+                                <span class="badge bg-success">
+
+                                    ● Active
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    ● Inactive
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTION BUTTONS -->
+
+                        <td>
+
+                            <div class="btn-group">
+
+
+                                <!-- View -->
+
+                                <a
+                                    href="{% url 'employee_detail' employee.id %}"
+                                    class="btn btn-sm btn-info">
+
+                                    View
+
+                                </a>
+
+
+                                <!-- Edit -->
+
+                                {% if is_admin_user %}
+                                <a
+                                    href="{% url 'edit_employee' employee.id %}"
+                                    class="btn btn-sm btn-warning">
+
+                                    Edit
+
+                                </a>
+                                {% endif %}
+
+                                <a href="{% url 'salary_slip_pdf' employee.id %}"
+                                   class="btn btn-sm btn-secondary">
+                                            
+                                   📄 Slip
+                                
+                                </a>
+
+
+                                <!-- Delete -->
+                                {% if is_admin_user %}
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{ employee.id }}">
+
+                                    Delete
+
+                                </button>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="10"
+                            class="text-center py-5">
+
+                            <h5>
+                                No Employees Found
+                            </h5>
+
+                            <p class="text-muted">
+
+                                No employees match your search.
+
+                            </p>
+
+
+                            <a
+                                href="{% url 'add_employee' %}"
+                                class="btn btn-primary">
+
+                                + Add Employee
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     PAGINATION
+========================= -->
+
+{% if page_obj.has_other_pages %}
+
+<div class="d-flex justify-content-center mt-4">
+
+    <nav>
+
+        <ul class="pagination">
+
+
+            <!-- Previous -->
+
+            {% if page_obj.has_previous %}
+
+            <li class="page-item">
+
+                <a
+                    class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}&search={{ search }}&department={{ department }}&sort={{ sort }}&status={{ status }}">
+
+                    Previous
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+
+            <!-- Page Numbers -->
+
+            {% for num in page_obj.paginator.page_range %}
+
+            <li
+                class="page-item
+                {% if page_obj.number == num %}
+                    active
+                {% endif %}">
+
+                <a
+                    class="page-link"
+                    href="?page={{ num }}&search={{ search }}&department={{ department }}&sort={{ sort }}&status={{ status }}">
+
+                    {{ num }}
+
+                </a>
+
+            </li>
+
+            {% endfor %}
+
+
+            <!-- Next -->
+
+            {% if page_obj.has_next %}
+
+            <li class="page-item">
+
+                <a
+                    class="page-link"
+                    href="?page={{ page_obj.next_page_number }}&search={{ search }}&department={{ department }}&sort={{ sort }}&status={{ status }}">
+
+                    Next
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+</div>
+
+{% endif %}
+
+
+<!-- =========================
+     BULK DELETE MODAL
+========================= -->
+
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Selected Employees</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="bulkDeleteCount">0</strong> selected employee(s)?</p>
+                <p class="text-danger mb-0">This action cannot be undone.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmBulkDeleteBtn">Yes, Delete</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- =========================
+     DELETE MODALS
+========================= -->
+
+{% for employee in page_obj %}
+
+<div
+    class="modal fade"
+    id="deleteModal{{ employee.id }}"
+    tabindex="-1"
+    aria-labelledby="deleteModalLabel{{ employee.id }}"
+    aria-hidden="true">
+
+
+    <div class="modal-dialog">
+
+
+        <div class="modal-content">
+
+
+            <!-- Modal Header -->
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="deleteModalLabel{{ employee.id }}">
+
+                    Delete Employee
+
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">
+
+                </button>
+
+            </div>
+
+
+            <!-- Modal Body -->
+
+            <div class="modal-body">
+
+                <p>
+
+                    Are you sure you want to delete
+
+                    <strong>
+                        {{ employee.name }}
+                    </strong>?
+
+                </p>
+
+
+                <p class="text-danger mb-0">
+
+                    This action cannot be undone.
+
+                </p>
+
+            </div>
+
+
+            <!-- Modal Footer -->
+
+            <div class="modal-footer">
+
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancel
+
+                </button>
+
+
+                <form
+                    method="POST"
+                    action="{% url 'delete_employee' employee.id %}">
+
+                    {% csrf_token %}
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger">
+
+                        Yes, Delete
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+<!-- ★ BULK DELETE JAVASCRIPT -->
+<script>
+  function toggleSelectAll(master) {
+    document.querySelectorAll('.row-checkbox').forEach(cb => {
+      cb.checked = master.checked;
+    });
+    updateBulkBar();
+  }
+
+  function updateBulkBar() {
+    const checked = document.querySelectorAll('.row-checkbox:checked');
+    const bar = document.getElementById('bulkActionBar');
+    const countLabel = document.getElementById('selectedCount');
+
+    if (checked.length > 0) {
+      bar.style.display = 'flex';
+      countLabel.textContent = `${checked.length} employee(s) selected`;
+    } else {
+      bar.style.display = 'none';
+    }
+
+    // ★ Keep the modal's count text updated too
+    document.getElementById('bulkDeleteCount').textContent = checked.length;
+
+    const all = document.querySelectorAll('.row-checkbox');
+    const selectAll = document.getElementById('selectAll');
+    selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+    selectAll.checked = all.length > 0 && checked.length === all.length;
+  }
+
+  function clearSelection() {
+    document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('selectAll').checked = false;
+    updateBulkBar();
+  }
+  document.getElementById('confirmBulkDeleteBtn').addEventListener('click', function() {
+    document.getElementById('bulkDeleteForm').submit();
+  });
+</script>
+
+{% endblock %}

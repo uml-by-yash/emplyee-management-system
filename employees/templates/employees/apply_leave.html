@@ -1,0 +1,54 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Apply for Leave{% endblock %}
+{% block page_title %}Apply for Leave{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm" style="max-width:700px;">
+    <div class="card-body">
+
+        <h4 class="mb-4">📝 Leave Request Form</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Leave Type</label>
+                {{ form.leave_type }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Start Date</label>
+                    {{ form.start_date }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">End Date</label>
+                    {{ form.end_date }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Reason</label>
+                {{ form.reason }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Emergency Contact</label>
+                {{ form.emergency_contact }}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <a href="{% url 'my_leaves' %}" class="btn btn-secondary">Cancel</a>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

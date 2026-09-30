@@ -1,0 +1,176 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Notification History{% endblock %}
+{% block page_title %}Notification History{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">📜 Notification History</h4>
+    <a href="{% url 'send_notification' %}" class="btn btn-primary">📢 Send New</a>
+</div>
+
+<form method="post" action="{% url 'delete_notification_history' %}" id="historyDeleteForm">
+    {% csrf_token %}
+    <input type="hidden" name="delete_all" id="historyDeleteAllFlag" value="0">
+
+    <div id="historyActionBar" style="display:none; margin-bottom:12px;
+         background:#fff3cd; border:1px solid #ffc107; border-radius:6px;
+         padding:10px 16px; align-items:center; gap:12px;">
+        <span id="historySelectedCount" style="font-weight:600; color:#856404;"></span>
+        <button type="button" class="btn btn-danger btn-sm"
+                data-bs-toggle="modal" data-bs-target="#deleteSelectedHistoryModal">
+            🗑 Delete Selected
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="clearHistorySelection()">
+            Clear
+        </button>
+    </div>
+
+        {% if batches %}
+    <div class="mb-3 text-end">
+        <button type="button" class="btn btn-outline-danger btn-sm"
+                data-bs-toggle="modal" data-bs-target="#deleteAllHistoryModal">
+            🗑 Delete All History
+        </button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40px; text-align:center;">
+                                <input type="checkbox" id="historySelectAll" onchange="toggleHistorySelectAll(this)">
+                            </th>
+                            <th>Type</th>
+                            <th>Title</th>
+                            <th>Message</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in batches %}
+                        <tr>
+                            <td style="text-align:center;">
+                                <input type="checkbox"
+                                       name="selected_batches"
+                                       value="{{ batch.ids|join:',' }}"
+                                       class="history-row-checkbox"
+                                       onchange="updateHistoryBar()">
+                            </td>
+                            <td>
+                                {% if batch.priority == 'urgent' %}
+                                    <span class="badge bg-danger">🚨 Urgent</span>
+                                {% elif batch.priority == 'important' %}
+                                    <span class="badge bg-warning text-dark">⚠️ Important</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">🔔 Normal</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ batch.title }}</td>
+                            <td>{{ batch.message }}</td>
+                            <td>{{ batch.created_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No notifications sent yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<!-- ═══════════════════════════════
+     MODAL — Delete Selected
+═══════════════════════════════ -->
+<div class="modal fade" id="deleteSelectedHistoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🗑 Delete Selected Notifications</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="historyModalCount">0</strong> selected notification(s)?</p>
+                <p class="text-danger mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteSelectedHistory">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════
+     MODAL — Delete All History
+═══════════════════════════════ -->
+<div class="modal fade" id="deleteAllHistoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">⚠️ Delete All History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>This will permanently delete <strong>your entire notification history</strong>.</p>
+                <p class="text-danger mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteAllHistory">Yes, Delete All</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleHistorySelectAll(master) {
+    document.querySelectorAll('.history-row-checkbox').forEach(cb => cb.checked = master.checked);
+    updateHistoryBar();
+}
+
+function updateHistoryBar() {
+    const checked = document.querySelectorAll('.history-row-checkbox:checked');
+    const bar = document.getElementById('historyActionBar');
+    const label = document.getElementById('historySelectedCount');
+
+    if (checked.length > 0) {
+        bar.style.display = 'flex';
+        label.textContent = `${checked.length} notification(s) selected`;
+    } else {
+        bar.style.display = 'none';
+    }
+
+    document.getElementById('historyModalCount').textContent = checked.length;
+
+    const all = document.querySelectorAll('.history-row-checkbox');
+    const selectAll = document.getElementById('historySelectAll');
+    selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+    selectAll.checked = all.length > 0 && checked.length === all.length;
+}
+
+function clearHistorySelection() {
+    document.querySelectorAll('.history-row-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('historySelectAll').checked = false;
+    updateHistoryBar();
+}
+
+document.getElementById('confirmDeleteSelectedHistory').addEventListener('click', function() {
+    document.getElementById('historyDeleteForm').submit();
+});
+
+document.getElementById('confirmDeleteAllHistory').addEventListener('click', function() {
+    document.getElementById('historyDeleteAllFlag').value = '1';
+    document.getElementById('historyDeleteForm').submit();
+});
+</script>
+
+{% endblock %}

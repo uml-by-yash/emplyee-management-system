@@ -1,0 +1,95 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Edit Employee{% endblock %}
+{% block page_title %}Edit Employee{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-1">New Employee</h5>
+                    <p class="text-muted mb-0" style="font-size:13.5px;">Fill in the details below to add a new team member.</p>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Employee ID</label>
+                            {{ form.employee_id }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Full Name</label>
+                            {{ form.name }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Email</label>
+                            {{ form.email }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Phone</label>
+                            {{ form.phone }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Department</label>
+                            {{ form.department }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Position</label>
+                            {{ form.position }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Salary (₹)</label>
+                            {{ form.salary }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Joining Date</label>
+                            {{ form.joining_date }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" style="font-size:13px;">Profile Photo</label>
+                            {{ form.profile_photo }}
+                        </div>
+
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch ps-0">
+                                <div class="d-flex align-items-center gap-2">
+                                    {{ form.status }}
+                                    <label class="form-label fw-semibold mb-0" style="font-size:13px;">Active Employee</label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Save Employee</button>
+                        <a href="{% url 'employee_list' %}" class="btn btn-light border">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

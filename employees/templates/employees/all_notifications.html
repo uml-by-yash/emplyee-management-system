@@ -1,0 +1,174 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">🔔 All Notifications</h4>
+    <a href="{% url 'mark_all_read' %}" class="btn btn-sm btn-outline-secondary">Mark All as Read</a>
+</div>
+
+<form method="post" action="{% url 'delete_my_notifications' %}" id="notifDeleteForm">
+    {% csrf_token %}
+    <input type="hidden" name="delete_all" id="notifDeleteAllFlag" value="0">
+
+    <div id="notifActionBar" style="display:none; margin-bottom:12px;
+         background:#fff3cd; border:1px solid #ffc107; border-radius:6px;
+         padding:10px 16px; align-items:center; gap:12px;">
+        <span id="notifSelectedCount" style="font-weight:600; color:#856404;"></span>
+        <button type="button" class="btn btn-danger btn-sm"
+                data-bs-toggle="modal" data-bs-target="#deleteSelectedNotifModal">
+            🗑 Delete Selected
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="clearNotifSelection()">
+            Clear
+        </button>
+    </div>
+
+    {% if batches %}
+    <div class="mb-3 text-end">
+        <button type="button" class="btn btn-outline-danger btn-sm"
+                data-bs-toggle="modal" data-bs-target="#deleteAllHistoryModal">
+            🗑 Delete All History
+        </button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            {% if notifications %}
+            <div class="p-2 border-bottom bg-light">
+                <input type="checkbox" id="notifSelectAll" onchange="toggleNotifSelectAll(this)">
+                <label for="notifSelectAll" class="small ms-1">Select All</label>
+            </div>
+            {% endif %}
+
+            {% for n in notifications %}
+                <div class="p-3 border-bottom {% if not n.is_read %}bg-light{% endif %} d-flex gap-3">
+                    <div>
+                        <input type="checkbox" name="selected_ids" value="{{ n.id }}" class="notif-row-checkbox"
+                               onchange="updateNotifBar()">
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1">
+                                {% if n.priority == 'urgent' %}
+                                    <span class="badge bg-danger">🚨 Urgent</span>
+                                {% elif n.priority == 'important' %}
+                                    <span class="badge bg-warning text-dark">⚠️ Important</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">🔔 Normal</span>
+                                {% endif %}
+                                {{ n.title }}
+                            </h6>
+                            <small class="text-muted">{{ n.created_at|date:"d M Y, h:i A" }}</small>
+                        </div>
+                        <p class="mb-1">{{ n.message }}</p>
+                        <small class="text-muted">From: {{ n.sender.username|default:"System" }}</small>
+                        {% if not n.is_read %}
+                            <a href="{% url 'mark_notification_read' n.id %}" class="btn btn-sm btn-link">Mark as read</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="p-4 text-center text-muted">No notifications yet.</div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</form>
+
+<!-- ═══════════════════════════════
+     MODAL — Delete Selected
+═══════════════════════════════ -->
+<div class="modal fade" id="deleteSelectedNotifModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🗑 Delete Selected Notifications</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="notifModalCount">0</strong> selected notification(s)?</p>
+                <p class="text-danger mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteSelectedNotif">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════
+     MODAL — Delete All
+═══════════════════════════════ -->
+<div class="modal fade" id="deleteAllNotifModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">⚠️ Delete All Notifications</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>This will permanently delete <strong>all your notifications</strong>.</p>
+                <p class="text-danger mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteAllNotif">Yes, Delete All</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleNotifSelectAll(master) {
+    document.querySelectorAll('.notif-row-checkbox').forEach(cb => cb.checked = master.checked);
+    updateNotifBar();
+}
+
+function updateNotifBar() {
+    const checked = document.querySelectorAll('.notif-row-checkbox:checked');
+    const bar = document.getElementById('notifActionBar');
+    const label = document.getElementById('notifSelectedCount');
+
+    if (checked.length > 0) {
+        bar.style.display = 'flex';
+        label.textContent = `${checked.length} notification(s) selected`;
+    } else {
+        bar.style.display = 'none';
+    }
+
+    document.getElementById('notifModalCount').textContent = checked.length;
+
+    const all = document.querySelectorAll('.notif-row-checkbox');
+    const selectAll = document.getElementById('notifSelectAll');
+    if (selectAll) {
+        selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+        selectAll.checked = all.length > 0 && checked.length === all.length;
+    }
+}
+
+function clearNotifSelection() {
+    document.querySelectorAll('.notif-row-checkbox').forEach(cb => cb.checked = false);
+    const selectAll = document.getElementById('notifSelectAll');
+    if (selectAll) selectAll.checked = false;
+    updateNotifBar();
+}
+
+document.getElementById('confirmDeleteSelectedNotif').addEventListener('click', function() {
+    document.getElementById('notifDeleteForm').submit();
+});
+
+document.getElementById('confirmDeleteAllNotif').addEventListener('click', function() {
+    document.getElementById('notifDeleteAllFlag').value = '1';
+    document.getElementById('notifDeleteForm').submit();
+});
+</script>
+
+{% endblock %}

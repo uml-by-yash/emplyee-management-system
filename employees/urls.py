@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('employees/', views.employee_list, name='employee_list'),
+    path('add/', views.add_employee, name='add_employee'),
+    path('view/<int:id>/', views.employee_detail, name='employee_detail'),
+    path('edit/<int:id>/', views.edit_employee, name='edit_employee'),
+    path('delete/<int:id>/', views.delete_employee, name='delete_employee'), 
+    path('export/',views.export_employees_csv,name='export_employees_csv'),
+    path('export-excel/',views.export_employees_excel,name='export_employees_excel'),
+    path('bulk-delete/', views.bulk_delete_employees, name='bulk_delete_employees'),
+    path('<int:id>/salary-slip/', views.salary_slip_pdf, name='salary_slip_pdf'),
+    path('send-email/', views.send_email, name='send_email'),
+    path('no-permission/', views.no_permission, name='no_permission'),
+    path('profile/', views.profile, name='profile'),
+    path('leave/apply/', views.apply_leave, name='apply_leave'),
+    path('leave/my-leaves/', views.my_leaves, name='my_leaves'),
+    path('leave/manage/', views.leave_requests, name='leave_requests'),
+    path('leave/<int:id>/<str:action>/', views.review_leave, name='review_leave'),
+    path('notifications/send/', views.send_notification, name='send_notification'),
+    path('notifications/', views.all_notifications, name='all_notifications'),
+    path('notifications/bell/', views.notification_list, name='notification_list'),
+    path('notifications/<int:id>/read/', views.mark_notification_read, name='mark_notification_read'),
+    path('notifications/mark-all-read/', views.mark_all_read, name='mark_all_read'),
+    path('notifications/history/', views.notification_history, name='notification_history'),
+    path('notifications/history/delete/', views.delete_notification_history, name='delete_notification_history'),
+    path('notifications/delete/', views.delete_my_notifications, name='delete_my_notifications'),
+]

@@ -1,0 +1,60 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}My Leave Requests{% endblock %}
+{% block page_title %}My Leave Requests{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">My Leave Requests</h4>
+    <a href="{% url 'apply_leave' %}" class="btn btn-primary">+ Apply for Leave</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Days</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th>Applied On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td>{{ leave.get_leave_type_display }}</td>
+                        <td>{{ leave.start_date|date:"d M Y" }}</td>
+                        <td>{{ leave.end_date|date:"d M Y" }}</td>
+                        <td>{{ leave.total_days }}</td>
+                        <td>{{ leave.reason|truncatechars:40 }}</td>
+                        <td>
+                            {% if leave.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">⏳ Pending</span>
+                            {% elif leave.status == 'approved' %}
+                                <span class="badge bg-success">✅ Approved</span>
+                            {% else %}
+                                <span class="badge bg-danger">❌ Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ leave.admin_remarks|default:"—" }}</td>
+                        <td>{{ leave.applied_on|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No leave requests yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

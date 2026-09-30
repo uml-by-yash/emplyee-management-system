@@ -1,0 +1,348 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+        Employee Management System
+        {% endblock %}
+    </title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <style>
+
+        body {
+            background-color: #f5f6fa;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background-color: #212529;
+            padding-top: 25px;
+        }
+
+        .sidebar h4 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #adb5bd;
+            text-decoration: none;
+            padding: 13px 25px;
+        }
+
+        .sidebar a:hover {
+            background-color: #343a40;
+            color: white;
+        }
+
+        /* Main area */
+
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+        }
+
+        /* Top header */
+
+        .top-header {
+            height: 70px;
+            background-color: white;
+            border-bottom: 1px solid #dee2e6;
+            padding: 0 30px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+
+            background-color: #0d6efd;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: bold;
+        }
+
+        .user-avatar-admin {
+            background-color: #dc3545;
+        }
+
+        .username {
+            font-weight: 500;
+        }
+
+        .content-area {
+            padding: 30px;
+        }
+        
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     SIDEBAR
+========================= -->
+
+<div class="sidebar">
+
+    <h4>
+        Employee System
+    </h4>
+
+    <a href="{% url 'profile' %}">
+        👤 My Profile
+    </a>
+
+    {% if is_admin_user %}
+        <a href="{% url 'leave_requests' %}">
+            📋 Leave Requests
+        </a>
+    {% else %}
+        <a href="{% url 'my_leaves' %}">
+            🏖 My Leaves
+        </a>
+    {% endif %}
+    {% if is_admin_user %}
+    <a href="{% url 'send_notification' %}">
+        📢 Send Notification
+    </a>
+
+    <a href="{% url 'notification_history' %}">
+        📜 Notification History
+    </a>
+    
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}">
+        🏠 Dashboard
+    </a>
+
+
+    <a href="{% url 'employee_list' %}">
+        👥 Employees
+    </a>
+
+
+    <a href="{% url 'add_employee' %}">
+        ➕ Add Employee
+    </a>
+
+</div>
+
+
+<!-- =========================
+     MAIN CONTENT
+========================= -->
+
+<div class="main-content">
+
+
+    <!-- TOP HEADER -->
+
+    <div class="top-header">
+
+
+        <!-- Page Title -->
+
+        <div class="page-title">
+
+            {% block page_title %}
+            Employee Management System
+            {% endblock %}
+
+        </div>
+
+
+        <!-- User -->
+
+                {% if user.is_authenticated %}
+
+        {% if not is_admin_user %}
+        <div style="position:relative; margin-right:20px;">
+            <a href="{% url 'all_notifications' %}" id="notifBell"
+               style="text-decoration:none; color:#333; font-size:20px; position:relative;">
+                🔔
+                <span id="notifBadge"
+                      style="display:none; position:absolute; top:-6px; right:-8px;
+                             background:#dc3545; color:white; font-size:10px;
+                             border-radius:50%; width:18px; height:18px;
+                             align-items:center; justify-content:center; font-weight:bold;">
+                </span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="user-info">
+
+            <a href="{% url 'profile' %}" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:15px;">
+
+                <div>
+                    <div class="username">
+                        {{ user.username }}
+                    </div>
+
+                    <small class="text-muted">
+                        {% if is_admin_user %}
+                            🛡 Admin
+                        {% else %}
+                            👤 Staff
+                        {% endif %}
+                    </small>
+                </div>
+
+                {% if user.profile.photo %}
+                <img src="{{ user.profile.photo.url }}"
+                     style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                {% else %}
+                <img src="{% static 'employees/default-avatar.png' %}"
+                     style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                {% endif %}
+
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PAGE CONTENT -->
+
+    <div class="content-area">
+
+
+    <!-- Django Messages -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                role="alert">
+
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    {% block content %}
+
+    {% endblock %}
+
+</div>
+
+
+<!-- Bootstrap JavaScript -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+{% if user.is_authenticated and not is_admin_user %}
+<script>
+    function updateNotificationBadge() {
+        fetch("{% url 'notification_list' %}", {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+        });
+
+        // Simpler: just fetch unread count via a lightweight endpoint
+        fetch("{% url 'all_notifications' %}")
+            .then(res => res.text())
+            .then(() => {});
+    }
+
+    // Poll every 30 seconds for new notifications
+    async function checkUnread() {
+        try {
+            const res = await fetch("{% url 'notification_list' %}");
+            const html = await res.text();
+            const badge = document.getElementById('notifBadge');
+            const unreadDots = (html.match(/background:#0d6efd/g) || []).length;
+
+            if (unreadDots > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = unreadDots;
+            } else {
+                badge.style.display = 'none';
+            }
+        } catch (e) {
+            console.log('Notification check failed', e);
+        }
+    }
+
+    checkUnread();
+    setInterval(checkUnread, 30000);
+</script>
+
+{% endif %}
+
+</body>
+
+</html>

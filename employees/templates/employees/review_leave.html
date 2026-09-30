@@ -1,0 +1,41 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Review Leave Request{% endblock %}
+{% block page_title %}Review Leave Request{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm" style="max-width:700px;">
+    <div class="card-body">
+
+        <h4 class="mb-4">
+            {% if action == 'approve' %}✅ Approve{% else %}❌ Reject{% endif %} Leave Request
+        </h4>
+
+        <table class="table table-borderless">
+            <tr><td class="text-muted">Staff</td><td>{{ leave.user.username }}</td></tr>
+            <tr><td class="text-muted">Type</td><td>{{ leave.get_leave_type_display }}</td></tr>
+            <tr><td class="text-muted">Dates</td><td>{{ leave.start_date|date:"d M Y" }} to {{ leave.end_date|date:"d M Y" }} ({{ leave.total_days }} days)</td></tr>
+            <tr><td class="text-muted">Reason</td><td>{{ leave.reason }}</td></tr>
+            <tr><td class="text-muted">Emergency Contact</td><td>{{ leave.emergency_contact }}</td></tr>
+        </table>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Remarks (optional)</label>
+                <textarea name="admin_remarks" class="form-control" rows="3" placeholder="Add a note..."></textarea>
+            </div>
+
+            <button type="submit" class="btn {% if action == 'approve' %}btn-success{% else %}btn-danger{% endif %}">
+                Confirm {% if action == 'approve' %}Approval{% else %}Rejection{% endif %}
+            </button>
+            <a href="{% url 'leave_requests' %}" class="btn btn-secondary">Cancel</a>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

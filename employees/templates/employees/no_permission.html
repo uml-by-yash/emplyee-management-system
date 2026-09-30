@@ -1,0 +1,25 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Access Denied{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+
+        <h2 class="text-danger">🚫 Access Denied</h2>
+
+        <p class="text-muted mt-3">
+            You don't have permission to perform this action.
+            Only Admin users can edit, delete, or send emails.
+        </p>
+
+        <a href="{% url 'employee_list' %}" class="btn btn-primary mt-3">
+            ← Back to Employees
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

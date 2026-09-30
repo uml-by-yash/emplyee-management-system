@@ -1,0 +1,82 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Send Email{% endblock %}
+{% block page_title %}Send Email{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm" style="max-width: 700px;">
+    <div class="card-body">
+
+        <h4 class="mb-4">📧 Send Email to Employees</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Recipient Type -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Send To</label><br>
+                {% for radio in form.recipient_type %}
+                    <div class="form-check form-check-inline">
+                        {{ radio.tag }}
+                        <label class="form-check-label">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Employee Select (shown only if Single is chosen) -->
+            <div class="mb-3" id="employeeSelectWrapper">
+                <label class="form-label fw-semibold">Employee</label>
+                {{ form.employee }}
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Subject</label>
+                {{ form.subject }}
+            </div>
+
+            <!-- Message -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Message</label>
+                {{ form.message }}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary">
+                📤 Send Email
+            </button>
+            
+
+        </form>
+
+        <hr class="my-4">
+
+        <a href="{% url 'employee_list' %}" class="btn btn-outline-dark">
+            ← Back to Employees
+        </a>
+
+    </div>
+</div>
+
+    </div>
+</div>
+
+<script>
+    // Show/hide employee dropdown based on radio selection
+    const radios = document.querySelectorAll('input[name="recipient_type"]');
+    const wrapper = document.getElementById('employeeSelectWrapper');
+
+    function toggleEmployeeField() {
+        const selected = document.querySelector('input[name="recipient_type"]:checked');
+        wrapper.style.display = selected && selected.value === 'single' ? 'block' : 'none';
+    }
+
+    radios.forEach(r => r.addEventListener('change', toggleEmployeeField));
+    toggleEmployeeField();
+</script>
+
+{% endblock %}
